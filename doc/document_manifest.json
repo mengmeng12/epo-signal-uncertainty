@@ -8,11 +8,5 @@
     "retrieved_date": "2026-10-23",
     "sha256": "b04bb1adac9cda64a6779e1f8577842eee1469b1636fdbbe7a539ddf01b6097e",
     "modified": false
-  },
-  "revised_proposal": {
-    "file": "EPO_Revised_Proposal.docx",
-    "revision_date": "2026-10-23",
-    "sha256": "2b5b747474af346730b3ade55772eb5a632479ba57d691a64b83e218ce858dcb",
-    "verified_render_pages": 5
   }
 }

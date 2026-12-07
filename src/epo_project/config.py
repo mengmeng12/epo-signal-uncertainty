@@ -1,7 +1,7 @@
 """Shared parameters, paths and timing conventions for the whole project.
 
 Every module imports its settings from here so that all steps use the same
-values. The numbers follow the revised proposal (doc/EPO_Revised_Proposal.docx);
+values. The numbers follow the team's revised proposal (October 23, 2026);
 changes must be agreed by the team and recorded in output/design_decisions.md.
 """
 

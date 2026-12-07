@@ -1,6 +1,6 @@
 # Design decisions
 
-Step 0 record of the shared conventions. Parameter values live in `src/epo_project/config.py` and follow the revised proposal (`doc/EPO_Revised_Proposal.docx`, October 23, 2026). Items marked **proposed** were chosen while implementing Steps 1–3 and await team confirmation.
+Step 0 record of the shared conventions. Parameter values live in `src/epo_project/config.py` and follow the team's revised proposal (October 23, 2026). Items marked **proposed** were chosen while implementing Steps 1–3 and await team confirmation.
 
 ## Environment
 
@@ -18,7 +18,7 @@ Step 0 record of the shared conventions. Parameter values live in `src/epo_proje
 | Missing values | French codes (≤ −99.99) set to missing and never filled; 2,868 industry-months are missing | proposal |
 | Excess return | Industry total return minus RF of the same month | proposed |
 | Dates | ISO month-end | workflow |
-| Tracked data | All files under `data/` except `data/interim/risk_models.npz` (its zip headers depend on the Python version); see `data/README.md` for what a rerun should change | decided (Yuzhen, data upload owner) |
+| Tracked data | All files under `data/` except `data/interim/risk_models.npz` (its zip headers depend on the Python version); see `data/README.md` for what a rerun should change | decided (data workstream) |
 
 ## Signal, risk model and eligibility
 

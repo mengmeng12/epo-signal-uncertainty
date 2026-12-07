@@ -2,29 +2,29 @@
 
 Research question: when does one scalar preserve decision-relevant uncertainty information, and when does even the best scalar lose economic value? Simulations identify the mechanism; the empirical study evaluates an implementable uncertainty proxy.
 
-Steps 0–9 are implemented on `feature/reliability-and-oos`; Step 10 (report and presentation integration) is deferred. The revised proposal is the design authority.
+All steps are implemented; the paper sources are in `report/`. The team's revised proposal (not included in this repository) is the design authority.
 
 Each step has one accountable owner. Other members can review or provide inputs without sharing responsibility for completing that step. Step numbers describe the workflow; independent steps can run in parallel.
 
 ## Step overview
 
-| Step | Task | Owner | Depends on |
+| Step | Task | Workstream | Depends on |
 |---|---|---|---|
-| 0 | Establish shared conventions | Yuzhen Chen | None |
-| 1 | Prepare industry returns | Yuzhen Chen | Step 0 |
-| 2 | Build momentum and risk inputs | Yuzhen Chen | Step 1 |
-| 3 | Validate the EPO benchmark | Yuzhen Chen | Step 2 |
-| 4 | Measure scalar compression loss | Yadan Zhan | Step 0 |
-| 5 | Estimate forecasts and relative uncertainty | Shuchen Meng | Step 2 |
-| 6 | Validate the uncertainty estimator | Yadan Zhan | Steps 4 and 5 |
-| 7 | Run matched empirical portfolios | Shuchen Meng | Step 5 |
-| 8 | Evaluate economic value and uncertainty | Shuchen Meng | Step 7 |
-| 9 | Check deployment sensitivity | Shuchen Meng | Step 7 |
-| 10 | Assemble the final report and presentation | Shuchen Meng | Steps 3, 6, 8, and 9 |
+| 0 | Establish shared conventions | Data and replication | None |
+| 1 | Prepare industry returns | Data and replication | Step 0 |
+| 2 | Build momentum and risk inputs | Data and replication | Step 1 |
+| 3 | Validate the EPO benchmark | Data and replication | Step 2 |
+| 4 | Measure scalar compression loss | Theory and simulation | Step 0 |
+| 5 | Estimate forecasts and relative uncertainty | Reliability and empirical | Step 2 |
+| 6 | Validate the uncertainty estimator | Theory and simulation | Steps 4 and 5 |
+| 7 | Run matched empirical portfolios | Reliability and empirical | Step 5 |
+| 8 | Evaluate economic value and uncertainty | Reliability and empirical | Step 7 |
+| 9 | Check deployment sensitivity | Reliability and empirical | Step 7 |
+| 10 | Assemble the final report and presentation | Reliability and empirical | Steps 3, 6, 8, and 9 |
 
 ## Step 0 - Establish shared conventions
 
-**Owner:** Yuzhen Chen
+**Owner:** data and replication workstream
 
 Confirm the revised proposal, Python environment, shared parameters, information timing, and artifact names with the team. Record whether the 2019-2025 sample has already informed any design choices. Define the common data interfaces before implementation.
 
@@ -34,7 +34,7 @@ Confirm the revised proposal, Python environment, shared parameters, information
 
 ## Step 1 - Prepare industry returns
 
-**Owner:** Yuzhen Chen
+**Owner:** data and replication workstream
 
 Download the monthly value-weighted French 49 Industry Portfolios and risk-free series. Clean missing-value codes and units, preserve the source files, and determine which industries are eligible at each historical date.
 
@@ -46,7 +46,7 @@ Download the monthly value-weighted French 49 Industry Portfolios and risk-free 
 
 ## Step 2 - Build momentum and risk inputs
 
-**Owner:** Yuzhen Chen
+**Owner:** data and replication workstream
 
 Implement the trailing 12-month momentum score, the 60-month covariance model, and the fixed 5% preliminary covariance shrinkage. Cache the inputs with their formation dates, last input dates, and industry ordering.
 
@@ -58,7 +58,7 @@ Implement the trailing 12-month momentum score, the 60-month covariance model, a
 
 ## Step 3 - Validate the EPO benchmark
 
-**Owner:** Yuzhen Chen
+**Owner:** data and replication workstream
 
 Implement only the Equity 1 industry benchmark: raw MVO, MVO with the 5% preliminary correction, and scalar EPO. Select the scalar shrinkage parameter each January using candidate Sharpe ratios from the preceding 60 months. Form principal-component portfolios at `t` and evaluate them at `t+1`.
 
@@ -70,7 +70,7 @@ Implement only the Equity 1 industry benchmark: raw MVO, MVO with the 5% prelimi
 
 ## Step 4 - Measure scalar compression loss
 
-**Owner:** Yadan Zhan
+**Owner:** theory and simulation workstream
 
 Implement the known-covariance Gaussian model and compare the heterogeneous allocation with the best scalar allocation under the same information set. Separate loss from choosing a scalar parameter poorly from the irreducible loss of the scalar family. Describe exposure alignment through conditional comparisons.
 
@@ -82,7 +82,7 @@ Implement the known-covariance Gaussian model and compare the heterogeneous allo
 
 ## Step 5 - Estimate forecasts and relative uncertainty
 
-**Owner:** Shuchen Meng
+**Owner:** reliability and empirical workstream
 
 Fit OLS forecasts using 120 completed monthly observation pairs. Refit 200 times using shared sampled dates in 12-month blocks. At the current signal, estimate the variance of the fitted conditional mean, divide by asset-return variance, winsorize at the cross-sectional 5th and 95th percentiles, apply the numerical floor, and normalize to mean one.
 
@@ -94,7 +94,7 @@ Fit OLS forecasts using 120 completed monthly observation pairs. Refit 200 times
 
 ## Step 6 - Validate the uncertainty estimator
 
-**Owner:** Yadan Zhan
+**Owner:** theory and simulation workstream
 
 Define one fixed linear forecasting data-generating process and use the exact estimator delivered in Step 5. Compare conditional-mean estimation errors with bootstrap variance estimates and assess interval coverage. Combine this check with Step 4 when interpreting the simulation evidence.
 
@@ -106,7 +106,7 @@ Define one fixed linear forecasting data-generating process and use the exact es
 
 ## Step 7 - Run matched empirical portfolios
 
-**Owner:** Shuchen Meng
+**Owner:** reliability and empirical workstream
 
 Construct scalar and heterogeneous portfolios with the same forecasts, covariance model, eligible industries, and `gamma = 3`. Each January, use the scalar candidates' preceding 60-month net certainty-equivalent returns to choose one common `w`. The heterogeneous rule changes only the relative uncertainty weights. Apply 10 basis points per dollar traded and a 50-basis-point annual charge on short exposure.
 
@@ -118,7 +118,7 @@ Construct scalar and heterogeneous portfolios with the same forecasts, covarianc
 
 ## Step 8 - Evaluate economic value and uncertainty
 
-**Owner:** Shuchen Meng
+**Owner:** reliability and empirical workstream
 
 Estimate net `delta CE` and a two-sided 95% interval using 1,000 paired moving-block bootstrap samples. Summarize Sharpe ratio, volatility, 95% expected shortfall, maximum drawdown, turnover, and gross exposure. Report historical and subsequent evaluation periods separately.
 
@@ -130,7 +130,7 @@ Estimate net `delta CE` and a two-sided 95% interval using 1,000 paired moving-b
 
 ## Step 9 - Check deployment sensitivity
 
-**Owner:** Shuchen Meng
+**Owner:** reliability and empirical workstream
 
 Reuse the shrinkage parameters selected in the primary empirical analysis. Apply the same 10% predicted-volatility targeting rule to each portfolio, then reduce gross exposure to at most 3. Report how often the cap binds. Additional cost scenarios, factor attribution, and reliability-history permutations remain optional follow-ups.
 
@@ -142,9 +142,9 @@ Reuse the shrinkage parameters selected in the primary empirical analysis. Apply
 
 ## Step 10 - Assemble the final report and presentation
 
-**Owner:** Shuchen Meng
+**Owner:** reliability and empirical workstream
 
-Integrate Yuzhen's data and replication material, Yadan's theory and simulation material, and the empirical findings. Coordinate feedback, align the conclusions with the evidence, and assemble the final report and presentation. Each contributor supplies the material assigned in their earlier steps; Shuchen owns the final integration.
+Integrate the data and replication material, the theory and simulation material, and the empirical findings. Coordinate feedback, align the conclusions with the evidence, and assemble the final report and presentation. Each contributor supplies the material assigned in their earlier steps; the reliability and empirical workstream owns the final integration.
 
 **Deliverables:** `output/result_manifest.json`, `output/report_summary.md`, the final report, and the presentation deck.
 
@@ -154,7 +154,7 @@ Integrate Yuzhen's data and replication material, Yadan's theory and simulation 
 
 ## Development and handoffs
 
-- Yuzhen uses `feature/data-and-replication`; Yadan uses `feature/theory-and-simulation`; Shuchen uses `feature/reliability-and-oos`.
+- Workstream branches: `feature/data-and-replication`, `feature/theory-and-simulation` and `feature/reliability-and-oos`; the paper was drafted on `feature/report-draft`.
 - Step 4 can proceed alongside Steps 1-3 after Step 0. Step 6 starts when the reusable Step 5 estimator is available.
 - Submit small pull requests and request a teammate's review before merging. The step owner remains accountable for resolving feedback and completing the deliverables.
 - Fill the notebook gradually with calls and explanations. Keep substantial calculations in source modules to reduce notebook conflicts.

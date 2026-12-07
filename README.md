@@ -1,57 +1,60 @@
-# When Is One Shrinkage Parameter Enough
+# Does Estimating Asset-Specific Uncertainty Improve Portfolio Decisions?
 
-Signal uncertainty in Enhanced Portfolio Optimization.
+*Evidence from Enhanced Portfolio Optimization.* A three-person research project for FRE 6123 Financial Risk Management, NYU Tandon, Fall 2026.
 
-We study when compressing heterogeneous signal uncertainty into one scalar preserves portfolio decisions. Simulations will identify the decision loss remaining with the best scalar; a matched industry-portfolio experiment will evaluate an implementable reliability proxy after estimation error and costs.
+Enhanced Portfolio Optimization (EPO; Pedersen, Babu and Levine, 2021) shrinks a noisy mean–variance problem with one scalar parameter, so every asset's signal is treated as equally reliable. We ask when that single scalar is enough, and whether estimating a separate uncertainty for each asset improves decisions once that uncertainty itself has to be estimated and trading costs are paid.
 
-## Project status
+## Findings
 
-This feature branch contains Steps 0–9: data and benchmark work by Yuzhen, simulation and estimator calibration by Yadan, and forecasts, matched backtesting and evaluation by Shuchen (Isabella). It includes Yadan's Step 6 commit `b41d0fe`. Step 10 (report and presentation integration) is deferred. This status describes `feature/reliability-and-oos`; the work has not been merged into `main`.
+- **Replication.** On the 49 French industry portfolios with a 12-month momentum signal (1942–2018), annually selected EPO raises the gross Sharpe ratio from 0.32 (raw mean–variance) to 0.77, recovering the paper's central pattern.
+- **Known uncertainty.** In a 49-asset Gaussian simulation with 1,000 paired draws per setting, even the utility-optimal scalar loses about 12% and 29% of oracle utility in the two heterogeneous settings. Accurate asset-specific uncertainty can be worth having.
+- **Estimated uncertainty.** Controlled estimation error absorbs part of that benefit, though gains remain at the error dispersion measured in a synthetic calibration of our bootstrap estimator.
+- **History.** Under a common 10% volatility target and a gross cap of 3, net of 10 bp trading costs and short-borrow fees, the heterogeneous-minus-scalar certainty-equivalent difference is +18 bp a year in 1970–2018 (95% paired block-bootstrap interval −85 to +88) and −44 bp in 2019–2025 (−149 to +57). Higher trading costs shrink the early gain.
 
-## Layout
+The historical evidence supports keeping scalar EPO as the practical baseline: we find no consistent net improvement from asset-specific uncertainty for this forecast and these trading rules.
+
+## Method
+
+1. **Benchmark.** Momentum scores, 60-month covariance with a 5% preliminary shrinkage, and scalar EPO with the shrinkage parameter re-selected each January from the preceding 60 months.
+2. **Scalar compression.** Compare the heterogeneous allocation with the best scalar allocation under the same information set, separating the loss from picking the scalar badly from the irreducible loss of the scalar family.
+3. **Uncertainty estimator.** Per-industry OLS forecasts on 120 months, refit 200 times with shared 12-month block bootstrap dates; the variance of the fitted conditional mean, scaled by return variance, winsorized and normalized to mean one, is the relative uncertainty.
+4. **Matched backtest.** Scalar and heterogeneous portfolios share the forecasts, covariance, universe, risk aversion (γ = 3) and the annually selected shrinkage; only the relative uncertainty weights differ. 10 bp per dollar traded, 50 bp a year on short exposure.
+5. **Inference.** Net certainty-equivalent differences with 1,000 paired moving-block bootstrap draws (12-month blocks; 6 and 24 as sensitivity), reported separately for 1970–2018 and 2019–2025.
+
+## Repository
 
 ```text
-epo-signal-uncertainty/
-├── doc/
-│   ├── Pedersen_Babu_Levine_2021_Enhanced_Portfolio_Optimization.pdf
-│   ├── EPO_Revised_Proposal.docx
-│   ├── README.md
-│   └── document_manifest.json
-├── src/epo_project/           # Data, benchmark, simulation, reliability, backtest and evaluation
-├── data/                      # Raw, processed and intermediate data
-├── output/                    # Results, diagnostics and design decisions
-├── tests/                     # Estimator, timing, accounting and inference tests
-├── end_to_end_pipeline.ipynb   # Calls and results for Steps 1–9
-├── workflow.md                # Team tasks, outputs and acceptance criteria
-└── README.md
+src/epo_project/   data, replication, simulation, reliability, backtest, evaluation, diagnostics
+tests/             estimator, timing, accounting and inference tests (62)
+data/              French Data Library downloads and derived inputs (see data/README.md)
+output/            result tables, diagnostics and design decisions
+report/            LaTeX sources and the build script for the paper
+doc/               the reference paper
+end_to_end_pipeline.ipynb   the full pipeline with results
+workflow.md        step-by-step plan, deliverables and acceptance criteria
 ```
 
-## Start here
+## Reproduce
 
-1. Read the [revised proposal](doc/EPO_Revised_Proposal.docx) and [reference paper](doc/Pedersen_Babu_Levine_2021_Enhanced_Portfolio_Optimization.pdf).
-2. Agree on the shared data, timing and parameter conventions in the [workflow table](workflow.md).
-3. Create an individual feature branch, implement a small task, and open a pull request for the assigned reviewer.
-4. Run [end_to_end_pipeline.ipynb](end_to_end_pipeline.ipynb) from the repository root. Use the existing environment if its packages are available; no new environment is needed for Step 5.
+Python 3.10 or later with the packages in `requirements.txt` (the paper run used Python 3.13).
 
-To rebuild only Step 5 from the tracked CSV inputs:
-
-```bash
-PYTHONPATH=src python -m epo_project.reliability
-PYTHONPATH=src python -m pytest tests/test_reliability.py -q
+```sh
+python -m pip install -r requirements.txt
+PYTHONPATH=src python -m pytest -q     # 62 tests
 ```
 
-The estimator needs NumPy and pandas; tests additionally need pytest. Step 5 does not require the untracked `risk_models.npz` or a download. Its default output contains 46,662 industry-month observations for 1,014 formation months (1941-06 through 2025-11), with target months ending in 2025-12. These are forecast inputs, not portfolio-performance results.
+Run `end_to_end_pipeline.ipynb` from the repository root to rebuild every step from the tracked data; no download is needed. Individual steps:
 
-To rebuild Steps 7–9 from the tracked forecasts and market data:
-
-```bash
-PYTHONPATH=src python -m epo_project.backtest
-PYTHONPATH=src python -m epo_project.evaluation
-PYTHONPATH=src python -m pytest -q
+```sh
+PYTHONPATH=src python -m epo_project.reliability   # forecasts and relative uncertainty
+PYTHONPATH=src python -m epo_project.backtest      # matched portfolios
+PYTHONPATH=src python -m epo_project.evaluation    # performance and bootstrap intervals
 ```
 
-Step 7 saves monthly returns, holdings, candidate exits and annual selection. Step 8 saves the performance table and 1,000-draw paired-bootstrap intervals (12-month primary blocks; 6/24-month sensitivities). Step 9 reuses the selected w, targets 10% predicted annual volatility, caps gross exposure at 3 and recomputes costs from its own holdings. The primary test uses fixed gamma=3 without volatility targeting. Both paths run continuously from 1970 through 2025; tables separate 1970–2018 and 2019–2025.
+`python report/build.py` regenerates the paper's 17 figures and 15 tables and compiles `report/build/main.pdf` (needs a TeX distribution with `latexmk`). Accounting and timing conventions are in [output/design_decisions.md](output/design_decisions.md); manifests in `output/` record input, code and output hashes.
 
-Definitions and artifact schemas are in [data/README.md](data/README.md); accounting and eligibility conventions are in [output/design_decisions.md](output/design_decisions.md). `output/empirical_manifest.json` records the input, code and output hashes for Steps 7–9.
+## Data and reference
 
-The revised proposal is the design authority. Document provenance, source links, copyright/license details, and checksums are in [doc/README.md](doc/README.md) and [doc/document_manifest.json](doc/document_manifest.json). The reference paper retains its own license; it is not a blanket license for this repository.
+Monthly value-weighted 49 Industry Portfolios and the Fama/French risk-free rate, from the [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) (CRSP vintage 202608).
+
+Pedersen, L. H., Babu, A. and Levine, A. (2021). Enhanced Portfolio Optimization. *Financial Analysts Journal*, 77(2), 124–151. [doi:10.1080/0015198X.2020.1854543](https://doi.org/10.1080/0015198X.2020.1854543). The copy in `doc/` is distributed under CC BY-NC-ND 4.0; that license covers the paper only. Provenance is in [doc/README.md](doc/README.md).
